@@ -25,7 +25,7 @@ export default function Sidebar({ isOpen, closeSidebar }) {
     { label: "Dashboard", icon: <Home size={20} />, path: "/dashboard" },
     { label: "Users", icon: <Users size={20} />, path: "/users" },
     { label: "Orders", icon: <ListOrdered size={20} />, path: "/orders" },
-    { label: "Reports", icon: <BarChart2 size={20} />, path: "/reports" },
+    { label: "Ledgers", icon: <BarChart2 size={20} />, path: "/ledgers" },
     { label: "Banners", icon: <Flag size={20} />, path: "/banners" },
     { label: "Messages", icon: <Flag size={20} />, path: "/messages" },
     { label: "Notifications", icon: <Flag size={20} />, path: "/notifications" },

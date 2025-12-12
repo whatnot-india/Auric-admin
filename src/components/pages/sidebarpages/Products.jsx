@@ -123,6 +123,7 @@ export default function Products() {
       <Table>
         <TableHeader>
           <TableRow>
+            <TableHead>Sl. No</TableHead> 
             <TableHead>Image</TableHead>
             <TableHead>Name</TableHead>
             <TableHead>Brand</TableHead>
@@ -133,49 +134,55 @@ export default function Products() {
         </TableHeader>
 
         <TableBody>
-          {products.map((p) => {
-            const variantImg = p?.variants?.[0]?.images?.[0];
-            const productImg = p.images?.[0];
+  {products.map((p, index) => {
+    const variantImg = p?.variants?.[0]?.images?.[0];
+    const productImg = p.images?.[0];
 
-            const imgSrc = variantImg
-              ? variantImg.startsWith("https") ? variantImg : `${API_BASE_URL}/${variantImg}`
-              : productImg
-              ? productImg.startsWith("https") ? productImg : `${API_BASE_URL}/${productImg}`
-              : null;
+    const imgSrc = variantImg
+      ? variantImg.startsWith("https") ? variantImg : `${API_BASE_URL}/${variantImg}`
+      : productImg
+      ? productImg.startsWith("https") ? productImg : `${API_BASE_URL}/${productImg}`
+      : null;
 
-            return (
-              <TableRow key={p._id}>
-                <TableCell>
-                  {imgSrc ? (
-                    <img src={imgSrc} className="h-12 w-12 object-contain border rounded" />
-                  ) : (
-                    <ImageIcon className="text-gray-400" />
-                  )}
-                </TableCell>
+    return (
+      <TableRow key={p._id}>
+        <TableCell className="text-center">{index + 1}</TableCell> {/* Sl. No */}
+        <TableCell>
+          {imgSrc ? (
+            <img src={imgSrc} className="h-12 w-12 object-contain border rounded" />
+          ) : (
+            <ImageIcon className="text-gray-400" />
+          )}
+        </TableCell>
+        
+        <TableCell>{p.name}</TableCell>
+        <TableCell>{p.brand?.name}</TableCell>
+        <TableCell>{p.category?.name}</TableCell>
+        <TableCell>₹{p.offerPrice || p.basePrice}</TableCell>
+        
+        <TableCell className="text-center">
+          <div className="flex justify-center gap-3">
+            <Edit size={18} className="cursor-pointer"
+              onClick={() => { setStep(1); openSheet(p); }} />
+            <Trash size={18} className="cursor-pointer text-red-500"
+              onClick={() => deleteProduct(p._id)} />
+          </div>
+        </TableCell>
+      </TableRow>
+    );
+  })}
+</TableBody>
 
-                <TableCell>{p.name}</TableCell>
-                <TableCell>{p.brand?.name}</TableCell>
-                <TableCell>{p.category?.name}</TableCell>
-                <TableCell>₹{p.offerPrice || p.basePrice}</TableCell>
-
-                <TableCell className="text-center">
-                  <div className="flex justify-center gap-3">
-                    <Edit size={18} className="cursor-pointer"
-                      onClick={() => { setStep(1); openSheet(p); }} />
-                    <Trash size={18} className="cursor-pointer text-red-500"
-                      onClick={() => deleteProduct(p._id)} />
-                  </div>
-                </TableCell>
-
-              </TableRow>
-            );
-          })}
-        </TableBody>
       </Table>
 
       {/* FORM WIZARD */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="w-[95vw] max-w-[900px] max-h-[90vh] overflow-y-auto rounded-xl p-6">
+        <DialogContent
+  onInteractOutside={(e) => e.preventDefault()}
+  onEscapeKeyDown={(e) => e.preventDefault()}
+  className="w-[98vw] !max-w-[1300px] max-h-[92vh] overflow-y-auto rounded-xl p-8 md:p-10"
+>
+
 
           <DialogHeader>
             <DialogTitle className="text-2xl font-semibold">
@@ -197,6 +204,27 @@ export default function Products() {
                   onChange={(e) => setForm({ ...form, offerPrice: e.target.value })} />
                 <Input type="number" placeholder="Total Quantity" value={form.totalQuantity}
                   onChange={(e) => setForm({ ...form, totalQuantity: e.target.value })} />
+                  <Input
+  type="number"
+  placeholder="L1 Price"
+  value={form.l1Price || ""}
+  onChange={(e) => setForm({ ...form, l1Price: e.target.value })}
+/>
+
+<Input
+  type="number"
+  placeholder="L2 Price"
+  value={form.l2Price || ""}
+  onChange={(e) => setForm({ ...form, l2Price: e.target.value })}
+/>
+
+<Input
+  type="number"
+  placeholder="L3 Price"
+  value={form.l3Price || ""}
+  onChange={(e) => setForm({ ...form, l3Price: e.target.value })}
+/>
+
               </div>
 
               <Textarea placeholder="Description" value={form.description}
@@ -225,24 +253,100 @@ export default function Products() {
 
           {/* STEP 2 */}
           {step === 2 && (
-            <div className="space-y-6 mt-4">
-              <Textarea placeholder="https://... , https://..." value={productImagesUrls}
-                onChange={(e) => setProductImagesUrls(e.target.value)} />
+  <div className="space-y-6 mt-4">
 
-              <Input type="file" multiple onChange={(e) => setProductImagesFiles(e.target.files)} />
+    {/* Product Image URLs */}
+    <Label className="font-semibold">Product Images URLs</Label>
+    <Textarea placeholder="https://img1,..."
+      value={productImagesUrls}
+      onChange={(e) => setProductImagesUrls(e.target.value)}
+    />
 
-              <div className="flex flex-wrap gap-2">
-                {productPreviewImages.map((src, i) => (
-                  <img key={i} src={src} className="h-16 w-16 object-cover border rounded" />
-                ))}
-              </div>
+    {/* Banner URLs */}
+    <Label className="font-semibold">Banner Images URLs</Label>
+    <Textarea placeholder="https://banner1,..."
+      value={form.banners || ""}
+      onChange={(e) => setForm({ ...form, banners: e.target.value })}
+    />
 
-              <div className="flex justify-between mt-6">
-                <Button variant="outline" onClick={() => setStep(1)}>Back</Button>
-                <Button onClick={() => setStep(3)}>Next</Button>
-              </div>
-            </div>
-          )}
+   {/* Preview Section */}
+<div className="space-y-4">
+
+  {/* Product Images Preview */}
+  <div>
+    <Label className="font-semibold">Product Images Preview</Label>
+    <div className="flex flex-wrap gap-2 mt-2">
+      {productPreviewImages.length > 0 ? (
+        productPreviewImages.map((src, i) => (
+          <img key={i} src={src} className="h-16 w-16 rounded border object-cover" />
+        ))
+      ) : (
+        <p className="text-gray-500 text-sm">No product images added yet</p>
+      )}
+    </div>
+  </div>
+
+  {/* Banner Images Preview */}
+  <div>
+    <Label className="font-semibold">Banner Images Preview</Label>
+    <div className="flex flex-wrap gap-2 mt-2">
+      {(form.banners?.split(",").map(b => b.trim()).filter(Boolean)).length > 0 ? (
+        form.banners
+  .split(",")
+  .map(b => b.trim())
+  .filter(Boolean)
+  .map((b, i) => (
+          <img key={i} src={b.trim()} className="h-16 w-16 rounded border object-cover" />
+        ))
+      ) : (
+        <p className="text-gray-500 text-sm">No banner images added yet</p>
+      )}
+    </div>
+  </div>
+
+</div>
+
+
+
+    {/* Long Text Fields */}
+    <Textarea placeholder="Product Details" value={form.details || ""}
+      onChange={(e) => setForm({ ...form, details: e.target.value })}
+      className="h-24"
+    />
+
+    <Textarea placeholder="Notes from Experts" value={form.expertNotes || ""}
+      onChange={(e) => setForm({ ...form, expertNotes: e.target.value })}
+      className="h-20"
+    />
+
+    <Textarea placeholder="Cancellation Policy" value={form.cancellationPolicy || ""}
+      onChange={(e) => setForm({ ...form, cancellationPolicy: e.target.value })}
+      className="h-20"
+    />
+
+    <Textarea placeholder="Warranty Description" value={form.warranty || ""}
+      onChange={(e) => setForm({ ...form, warranty: e.target.value })}
+      className="h-20"
+    />
+
+    {/* Toggle 7 Days Return */}
+   <Label className="font-semibold">7 Days Return Information</Label>
+<Textarea
+  placeholder="Describe 7-day return rules..."
+  value={form.sevenDaysReturn || ""}
+  onChange={(e) => setForm({ ...form, sevenDaysReturn: e.target.value })}
+/>
+
+
+    {/* Next/Back Buttons */}
+    <div className="flex justify-between mt-6">
+      <Button variant="outline" onClick={() => setStep(1)}>Back</Button>
+      <Button onClick={() => setStep(3)}>Next</Button>
+    </div>
+
+  </div>
+)}
+
 
           {/* STEP 3 — Variants */}
           {step === 3 && (
@@ -272,9 +376,21 @@ export default function Products() {
                         onChange={(e) => updateVariantField(i, "quantity", e.target.value)} />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <Input type="number" placeholder="Price" value={v.price}
                         onChange={(e) => updateVariantField(i, "price", e.target.value)} />
+
+  <Input type="number" placeholder="L1 Price"
+    value={v.l1Price}
+    onChange={(e) => updateVariantField(i, "l1Price", e.target.value)} />
+
+  <Input type="number" placeholder="L2 Price"
+    value={v.l2Price}
+    onChange={(e) => updateVariantField(i, "l2Price", e.target.value)} />
+
+  <Input type="number" placeholder="L3 Price"
+    value={v.l3Price}
+    onChange={(e) => updateVariantField(i, "l3Price", e.target.value)} />
                       <Input type="number" placeholder="Offer Price" value={v.offerPrice}
                         onChange={(e) => updateVariantField(i, "offerPrice", e.target.value)} />
                     </div>

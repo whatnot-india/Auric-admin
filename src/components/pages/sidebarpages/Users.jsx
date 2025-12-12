@@ -31,6 +31,8 @@ export default function Users() {
 
   const [modalUser, setModalUser] = useState(null);
   const [gstModal, setGstModal] = useState(null);
+  const [approveUserId, setApproveUserId] = useState(null);
+const [selectedType, setSelectedType] = useState("L1");
 
   useAuth(); // still needed for auth context if used anywhere else
 
@@ -79,16 +81,6 @@ export default function Users() {
     setFiltered(sorted);
     setSortField(field);
     setSortAsc(asc);
-  };
-
-  // ✅ Approve user
-  const handleApprove = async (id) => {
-    try {
-      await api.put(`/api/admin/approve/${id}`);
-      fetchUsers();
-    } catch (err) {
-      alert(err.response?.data?.message || "Error approving user");
-    }
   };
 
   // ✅ Reject user
@@ -171,7 +163,7 @@ export default function Users() {
                 </button>
 
                 {!user.isApproved && (
-                  <button onClick={() => handleApprove(user._id)} title="Approve">
+                  <button onClick={() => setApproveUserId(user._id)} title="Approve">
                     <CheckCircle size={24} className="text-green-600 hover:text-green-800" />
                   </button>
                 )}
@@ -245,6 +237,52 @@ export default function Users() {
           </div>
         </div>
       )}
+
+{/* APPROVE WITH BUSINESS TYPE MODAL */}
+{approveUserId && (
+  <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
+    <div className="bg-white p-6 rounded-xl w-96 shadow-xl">
+      <h3 className="text-xl font-bold mb-4">Assign Business Type</h3>
+
+      <label className="block font-semibold mb-2">Business Type</label>
+      <select
+        className="w-full border p-2 rounded-md"
+        value={selectedType}
+        onChange={(e) => setSelectedType(e.target.value)}
+      >
+        <option value="L1">L1 – Retail</option>
+        <option value="L2">L2 – Wholesale</option>
+        <option value="L3">L3 – Distributor</option>
+      </select>
+
+      <div className="flex gap-4 mt-6">
+        <button
+          className="flex-1 bg-green-600 text-white py-2 rounded-md"
+          onClick={async () => {
+            try {
+              await api.put(`/api/admin/approve/${approveUserId}`, {
+                businessType: selectedType,
+              });
+              setApproveUserId(null);
+              fetchUsers();
+            } catch (error) {
+              alert(error.response?.data?.message || "Approval failed");
+            }
+          }}
+        >
+          Approve
+        </button>
+
+        <button
+          className="flex-1 bg-gray-500 text-white py-2 rounded-md"
+          onClick={() => setApproveUserId(null)}
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }

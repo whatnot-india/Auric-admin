@@ -39,7 +39,7 @@ export default function App() {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="settings" element={<Settings />} />
         <Route path="users" element={<Users />} />
-        <Route path="reports" element={<Reports />} />
+        <Route path="ledgers" element={<Reports />} />
         <Route path="orders" element={<Orders />} />
         <Route path="banners" element={<Banners />} />
         <Route path="messages" element={<Messages />} />
